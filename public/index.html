@@ -308,30 +308,6 @@
     }
 
     /* =========================
-       Upload progress bar
-    ========================= */
-    .progress-container {
-        margin: 10px 0;
-        height: 8px;
-        background: var(--border-bright);
-        border-radius: 4px;
-        overflow: hidden;
-        display: none;
-    }
-    .progress-fill {
-        height: 100%;
-        background: var(--green);
-        width: 0%;
-        transition: width 0.1s;
-    }
-    .progress-text {
-        font-size: 12px;
-        color: var(--fg-dim);
-        margin-top: 4px;
-        text-align: right;
-    }
-
-    /* =========================
        Share code readout
     ========================= */
     .code-readout {
@@ -488,11 +464,6 @@
 
             <p id="uploadStatus" class="status-line"></p>
 
-            <div class="progress-container" id="progressContainer">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <div class="progress-text" id="progressText">0%</div>
-
             <div id="codePanel" class="code-readout">
                 <div class="rule">──────────────────────────────────────────────</div>
                 <p class="out ok">$ upload complete</p>
@@ -625,15 +596,10 @@
         const files = Array.from(fileInput.files);
         if (files.length === 0) return;
 
-        const progressContainer = document.getElementById("progressContainer");
-        const progressFill = document.getElementById("progressFill");
-        const progressText = document.getElementById("progressText");
+        const blocks = "████░░░░░░";
 
-        uploadStatus.textContent = "$ uploading...";
+        uploadStatus.textContent = "$ uploading... " + blocks + " please wait";
         uploadStatus.className = "status-line info active";
-        progressContainer.style.display = "block";
-        progressFill.style.width = "0%";
-        progressText.textContent = "0%";
 
         const formData = new FormData();
         files.forEach(file => formData.append("file", file));
@@ -642,8 +608,9 @@
         xhr.upload.addEventListener("progress", (e) => {
             if (e.lengthComputable) {
                 const percent = Math.round((e.loaded / e.total) * 100);
-                progressFill.style.width = percent + "%";
-                progressText.textContent = percent + "%";
+                const filled = Math.round(percent / 100 * 8);
+                const bar = "█".repeat(filled) + "░".repeat(8 - filled);
+                uploadStatus.textContent = "$ uploading... " + bar + " " + percent + "%";
             }
         });
 
@@ -654,26 +621,21 @@
                     codeText.textContent = data.code;
                     codePanel.classList.add("active");
                     uploadStatus.classList.remove("active", "info");
-                    uploadStatus.textContent = "$ upload complete";
+                    uploadStatus.textContent = "$ upload complete [████████] 100%";
                     uploadStatus.className = "status-line ok active";
-                    progressContainer.style.display = "none";
-                    progressText.textContent = "";
                 } catch (err) {
                     uploadStatus.textContent = "$ upload failed — invalid response";
                     uploadStatus.className = "status-line err active";
-                    progressContainer.style.display = "none";
                 }
             } else {
                 uploadStatus.textContent = "$ upload failed — server error";
                 uploadStatus.className = "status-line err active";
-                progressContainer.style.display = "none";
             }
         });
 
         xhr.addEventListener("error", () => {
             uploadStatus.textContent = "$ upload failed — connection error";
             uploadStatus.className = "status-line err active";
-            progressContainer.style.display = "none";
         });
 
         xhr.open("POST", "/upload");
