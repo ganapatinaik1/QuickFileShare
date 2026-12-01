@@ -218,6 +218,7 @@ function renderDownloadPage(code, files) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QuickFileShare — download ${code}</title>
+<meta name="description" content="Download files from QuickFileShare using share code ${code}. Temporary file sharing with automatic expiration.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -524,6 +525,17 @@ function renderDownloadPage(code, files) {
     }
 
 </style>
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QuickFileShare",
+    "description": "Temporary file sharing application. Upload files and receive a unique code. Anyone with the code can download the file. Files automatically expire after 3 hours. No logins required.",
+    "url": "https://quickfileshare.mooo.com/",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Web"
+}
+</script>
 </head>
 <body>
 
