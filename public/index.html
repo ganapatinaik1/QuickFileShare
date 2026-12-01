@@ -33,35 +33,6 @@
         --font-mono: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
     }
 
-    /* =========================
-       Logo
-    ========================= */
-    .logo {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 14px;
-        font-weight: 800;
-        letter-spacing: 2px;
-    }
-
-    .logo-mark {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 20px;
-        height: 20px;
-        background: var(--green);
-        color: var(--term-bg);
-        border-radius: 4px;
-        font-size: 12px;
-    }
-
-    .logo-text span:nth-child(1) { color: var(--green); }
-    .logo-text span:nth-child(2) { color: var(--cyan); }
-    .logo-text span:nth-child(3) { color: var(--magenta); }
-    .logo-text span:nth-child(4) { color: var(--yellow); }
-
     * {
         box-sizing: border-box;
     }
@@ -423,12 +394,6 @@
 <main class="terminal">
 
     <div class="titlebar">
-        <div class="logo">
-            <div class="logo-mark">Q</div>
-            <div class="logo-text">
-                <span>Q</span><span>u</span><span>i</span><span>c</span><span>k</span><span>F</span><span>i</span><span>l</span><span>e</span><span>S</span><span>h</span><span>a</span><span>r</span><span>e</span>
-            </div>
-        </div>
         <span class="dots"><span>●</span> <span>●</span> <span>●</span></span>
         <span class="path">guest@quickfileshare: ~</span>
         <span></span>
