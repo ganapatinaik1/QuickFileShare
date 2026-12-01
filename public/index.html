@@ -308,6 +308,30 @@
     }
 
     /* =========================
+       Upload progress bar
+    ========================= */
+    .progress-container {
+        margin: 10px 0;
+        height: 8px;
+        background: var(--border-bright);
+        border-radius: 4px;
+        overflow: hidden;
+        display: none;
+    }
+    .progress-fill {
+        height: 100%;
+        background: var(--green);
+        width: 0%;
+        transition: width 0.1s;
+    }
+    .progress-text {
+        font-size: 12px;
+        color: var(--fg-dim);
+        margin-top: 4px;
+        text-align: right;
+    }
+
+    /* =========================
        Share code readout
     ========================= */
     .code-readout {
@@ -464,6 +488,11 @@
 
             <p id="uploadStatus" class="status-line"></p>
 
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">0%</div>
+
             <div id="codePanel" class="code-readout">
                 <div class="rule">──────────────────────────────────────────────</div>
                 <p class="out ok">$ upload complete</p>
@@ -591,30 +620,64 @@
         setSelectedFile(e.dataTransfer.files[0]);
     });
 
-    uploadBtn.addEventListener("click", async () => {
+    uploadBtn.addEventListener("click", () => {
 
         const files = Array.from(fileInput.files);
         if (files.length === 0) return;
 
-        uploadStatus.textContent = "$ uploading... [████░░░░░░] please wait";
+        const progressContainer = document.getElementById("progressContainer");
+        const progressFill = document.getElementById("progressFill");
+        const progressText = document.getElementById("progressText");
+
+        uploadStatus.textContent = "$ uploading...";
         uploadStatus.className = "status-line info active";
+        progressContainer.style.display = "block";
+        progressFill.style.width = "0%";
+        progressText.textContent = "0%";
 
-        try {
+        const formData = new FormData();
+        files.forEach(file => formData.append("file", file));
 
-            const formData = new FormData();
-            files.forEach(file => formData.append("file", file));
-            const response = await fetch("/upload", { method: "POST", body: formData });
-            const data = await response.json();
+        const xhr = new XMLHttpRequest();
+        xhr.upload.addEventListener("progress", (e) => {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                progressFill.style.width = percent + "%";
+                progressText.textContent = percent + "%";
+            }
+        });
 
-            codeText.textContent = data.code;
-            codePanel.classList.add("active");
-            uploadStatus.classList.remove("active", "info");
+        xhr.addEventListener("load", () => {
+            if (xhr.status === 200) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    codeText.textContent = data.code;
+                    codePanel.classList.add("active");
+                    uploadStatus.classList.remove("active", "info");
+                    uploadStatus.textContent = "$ upload complete";
+                    uploadStatus.className = "status-line ok active";
+                    progressContainer.style.display = "none";
+                    progressText.textContent = "";
+                } catch (err) {
+                    uploadStatus.textContent = "$ upload failed — invalid response";
+                    uploadStatus.className = "status-line err active";
+                    progressContainer.style.display = "none";
+                }
+            } else {
+                uploadStatus.textContent = "$ upload failed — server error";
+                uploadStatus.className = "status-line err active";
+                progressContainer.style.display = "none";
+            }
+        });
 
-        } catch (error) {
+        xhr.addEventListener("error", () => {
             uploadStatus.textContent = "$ upload failed — connection error";
             uploadStatus.className = "status-line err active";
-        }
+            progressContainer.style.display = "none";
+        });
 
+        xhr.open("POST", "/upload");
+        xhr.send(formData);
     });
 
     copyCodeBtn.addEventListener("click", async () => {
